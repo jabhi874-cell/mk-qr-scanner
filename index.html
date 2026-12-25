@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MK Automobiles - QR Camera Scanner</title>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f5f7;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+
+    .box {
+      max-width: 520px;
+      margin: 30px auto;
+      padding: 22px;
+      background: white;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    h2 { color: #171717; }
+
+    #reader {
+      width: 100%;
+      margin: 20px auto;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #171717;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #message {
+      margin-top: 15px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box">
+    <h2>MK AUTOMOBILES</h2>
+    <p>QR Stock Camera Scanner</p>
+
+    <div id="reader"></div>
+
+    <button id="startButton" onclick="startScanner()">
+      START CAMERA SCANNER
+    </button>
+
+    <div id="message">
+      Press the button and allow camera access.
+    </div>
+  </div>
+
+  <script>
+    let scanner = null;
+    let scanning = false;
+
+    const params = new URLSearchParams(window.location.search);
+    const returnValue = params.get('return');
+
+    function getReturnUrl() {
+      if (!returnValue) {
+        throw new Error('Return address is missing. Open the scanner from your stock app.');
+      }
+
+      const url = new URL(returnValue);
+
+      if (
+        url.hostname !== 'script.google.com' ||
+        !url.pathname.startsWith('/macros/s/') ||
+        !url.pathname.endsWith('/exec')
+      ) {
+        throw new Error('Invalid stock app return address.');
+      }
+
+      return url;
+    }
+
+    async function startScanner() {
+      const message = document.getElementById('message');
+
+      if (scanning) return;
+
+      try {
+        getReturnUrl();
+
+        if (typeof Html5Qrcode === 'undefined') {
+          throw new Error('Scanner library did not load. Check your internet.');
+        }
+
+        scanner = new Html5Qrcode('reader');
+        scanning = true;
+
+        message.textContent = 'Opening camera...';
+
+        await scanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+
+          async function(decodedText) {
+            scanning = false;
+            message.textContent = 'QR detected. Returning to stock app...';
+
+            try {
+              await scanner.stop();
+            } catch (e) {}
+
+            const destination = getReturnUrl();
+            destination.searchParams.set('qr', decodedText);
+
+            window.location.href = destination.toString();
+          },
+
+          function() {}
+        );
+
+        message.textContent = 'Camera active. Point it at your product QR code.';
+
+      } catch (error) {
+        scanning = false;
+        message.textContent = error.message || String(error);
+      }
+    }
+  </script>
+</body>
+</html>
