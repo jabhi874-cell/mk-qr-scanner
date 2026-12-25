@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: Arial, sans-serif;
+      color: #202124;
+      background: #f5f6f8;
+    }
+
+    .wrap { max-width: 760px; margin: auto; }
+
+    .top {
+      background: #171717;
+      color: white;
+      padding: 20px;
+      border-radius: 16px;
+    }
+
+    .top h2 { margin: 0 0 6px; }
+    .muted { color: #687078; font-size: 14px; line-height: 1.5; }
+    .top .muted { color: #ddd; }
+
+    .tabs { display: flex; gap: 10px; margin: 16px 0; }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .tab { background: #e4e7eb; }
+    .tab.active { background: #171717; color: white; }
+
+    .panel {
+      background: white;
+      padding: 18px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px #0000000d;
+    }
+
+    .hidden { display: none !important; }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 16px 0 7px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #c9cdd2;
+      border-radius: 10px;
+      font-size: 16px;
+      background: white;
+    }
+
+    .primary {
+      background: #171717;
+      color: white;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .secondary { background: #e8eaed; color: #202124; }
+
+    .in { background: #137333; color: white; flex: 1; }
+    .out { background: #b3261e; color: white; flex: 1; }
+
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+
+    .product {
+      background: #f1f3f4;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .result {
+      padding: 13px;
+      border-radius: 10px;
+      margin-top: 14px;
+      background: #e6f4ea;
+      color: #137333;
+      line-height: 1.5;
+    }
+
+    .error { background: #fce8e6; color: #b3261e; }
+
+    .search-result {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 7px 0;
+      white-space: normal;
+      line-height: 1.5;
+    }
+
+    /* QR LABEL PREVIEW */
+
+    #labelArea { margin-top: 15px; }
+
+    .print-label {
+      width: 100%;
+      max-width: 430px;
+      min-height: 150px;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .qrimage {
+      width: 125px;
+      height: 125px;
+      flex: 0 0 125px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qrimage img, .qrimage canvas {
+      width: 125px !important;
+      height: 125px !important;
+    }
+
+    .label-details {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+      font-size: 13px;
+    }
+
+    .label-brand { font-size: 15px; font-weight: bold; }
+    .label-qrid { font-size: 12px; font-weight: bold; margin-top: 4px; }
+    .small { font-size: 10px; color: #5f6368; margin-top: 4px; }
+
+    /* 52.5 x 50 MM LANDSCAPE PRINT */
+
+    @media print {
+      @page {
+        size: 52.5mm 50mm;
+        margin: 0;
+      }
+
+      html, body {
+        width: 52.5mm !important;
+        height: 50mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        overflow: hidden !important;
+      }
+
+      body * { visibility: hidden !important; }
+
+      #labelArea, #labelArea * { visibility: visible !important; }
+
+      #labelArea {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 52.5mm !important;
+        height: 50mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .print-label {
+        width: 52.5mm !important;
+        height: 50mm !important;
+        min-height: 50mm !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 2mm !important;
+        border: none !important;
+        border-radius: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 1.5mm !important;
+        overflow: hidden !important;
+        break-inside: avoid !important;
+      }
+
+      .qrimage {
+        width: 19mm !important;
+        height: 19mm !important;
+        flex: 0 0 19mm !important;
+      }
+
+      .qrimage img, .qrimage canvas {
+        width: 19mm !important;
+        height: 19mm !important;
+        max-width: 19mm !important;
+        max-height: 19mm !important;
+      }
+
+      .label-details {
+        font-size: 7pt !important;
+        line-height: 1.2 !important;
+        color: black !important;
+      }
+
+      .label-brand { font-size: 8pt !important; }
+      .label-qrid { font-size: 6.5pt !important; }
+      .small { font-size: 5.5pt !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+  <div class="top">
+    <h2>MK AUTOMOBILES</h2>
+    <div>QR Stock Scanner</div>
+    <div class="muted">
+      Scan product QR • Stock IN / OUT • Automatic movement history
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="scanTab" onclick="showTab('scan')">
+      Scanner
+    </button>
+    <button class="tab" id="labelsTab" onclick="showTab('labels')">
+      QR Labels
+    </button>
+  </div>
+
+  <!-- SCANNER -->
+
+  <section id="scanPanel" class="panel">
+
+    <h3>Scan product</h3>
+
+    <div class="muted">
+      Scan a product QR code or search for a product manually.
+    </div>
+
+    <div class="product">
+      <b>Use phone camera</b>
+      <div class="muted">
+        Opens the separate secure camera page.
+      </div>
+
+      <button class="primary" onclick="openCameraScanner()">
+        OPEN CAMERA SCANNER
+      </button>
+    </div>
+
+    <label for="manualQr">Enter QR ID manually</label>
+
+    <input
+      id="manualQr"
+      placeholder="Example: MK-..."
+      autocomplete="off"
+    >
+
+    <button class="secondary" style="width:100%;margin-top:8px"
+      onclick="useManualQr()">
+      Find by QR ID
+    </button>
+
+    <div class="muted" style="text-align:center;margin:18px 0">
+      — OR SEARCH BY PRODUCT NAME —
+    </div>
+
+    <label for="productSearch">
+      Search company, bike or product name
+    </label>
+
+    <input
+      id="productSearch"
+      type="search"
+      placeholder="Example: Royal Enfield, Himalayan, Crash Guard..."
+      autocomplete="off"
+      oninput="searchProductsByName()"
+    >
+
+    <div id="productSearchResults" class="product hidden"></div>
+
+    <!-- SELECTED PRODUCT -->
+
+    <div id="productCard" class="product hidden"></div>
+
+    <!-- QUANTITY AND MOVEMENT -->
+
+    <div id="movementControls" class="hidden">
+
+      <label for="qty">Enter quantity</label>
+
+      <input
+        id="qty"
+        type="number"
+        min="1"
+        step="1"
+        value="1"
+        inputmode="numeric"
+      >
+
+      <div class="muted">
+        RESTOCK adds quantity to your existing stock.
+        STOCK OUT reduces the existing stock.
+      </div>
+
+      <div class="actions">
+
+        <button class="in" onclick="submitMovement('IN')">
+          RESTOCK (STOCK IN)
+        </button>
+
+        <button class="out" onclick="submitMovement('OUT')">
+          STOCK OUT
+        </button>
+
+      </div>
+    </div>
+
+    <div id="message"></div>
+
+  </section>
+
+  <!-- QR LABELS -->
+
+  <section id="labelsPanel" class="panel hidden">
+
+    <h3>Find and print product QR label</h3>
+
+    <div class="muted">
+      Select a product and print its permanent QR label.
+    </div>
+
+    <label for="productSelect">Product</label>
+
+    <select id="productSelect">
+      <option value="">Loading products...</option>
+    </select>
+
+    <button class="primary" onclick="makeLabel()">
+      Generate QR label
+    </button>
+
+    <div id="labelArea"></div>
+
+    <button class="secondary" style="width:100%;margin-top:12px"
+      onclick="printLabel()">
+      Print QR label
+    </button>
+
+  </section>
+
+</div>
+
+<script>
+
+  let selectedProduct = null;
+  let products = [];
+
+  /*
+   * IMPORTANT:
+   * Replace this URL with your published GitHub Pages URL.
+   * Example:
+   * https://yourusername.github.io/mk-qr-scanner/
+   */
+  const SCANNER_PAGE_URL =
+    'https://github.com/jabhi874-cell/mk-qr-scanner.git/';
+
+
+  // SWITCH TABS
+
+  function showTab(which) {
+
+    document.getElementById('scanPanel')
+      .classList.toggle('hidden', which !== 'scan');
+
+    document.getElementById('labelsPanel')
+      .classList.toggle('hidden', which !== 'labels');
+
+    document.getElementById('scanTab')
+      .classList.toggle('active', which === 'scan');
+
+    document.getElementById('labelsTab')
+      .classList.toggle('active', which === 'labels');
+
+    if (which === 'labels') loadProducts();
+  }
+
+
+  // MESSAGE
+
+  function setMessage(message, isError) {
+
+    const el = document.getElementById('message');
+
+    el.className = message
+      ? (isError ? 'result error' : 'result')
+      : '';
+
+    el.textContent = message || '';
+  }
+
+
+  // SAFE HTML
+
+  function escapeHtml(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+  }
+
+
+  // LOAD PRODUCT LIST
+
+  function loadProducts() {
+
+    google.script.run
+
+      .withSuccessHandler(list => {
+
+        products = list || [];
+
+        const select = document.getElementById('productSelect');
+
+        select.innerHTML =
+          '<option value="">Select a product</option>';
+
+        products.forEach(p => {
+
+          const option = document.createElement('option');
+
+          option.value = p.qrId;
+
+          option.textContent =
+            p.company + ' | ' +
+            p.bike + ' | ' +
+            p.item + ' (Stock: ' + p.stock + ')';
+
+          select.appendChild(option);
+
+        });
+
+      })
+
+      .withFailureHandler(error => {
+
+        setMessage(error.message || String(error), true);
+
+      })
+
+      .getProducts();
+  }
+
+
+  // SEARCH BY PRODUCT NAME
+
+  function searchProductsByName() {
+
+    const query = document
+      .getElementById('productSearch')
+      .value.trim().toLowerCase();
+
+    const results = document.getElementById('productSearchResults');
+
+    results.innerHTML = '';
+
+    if (!query) {
+      results.classList.add('hidden');
+      return;
+    }
+
+    if (!products.length) {
+
+      results.textContent =
+        'Product list is loading. Please try again.';
+
+      results.classList.remove('hidden');
+      return;
+    }
+
+    const matches = products.filter(p => {
+
+      return [
+        p.company,
+        p.bike,
+        p.item,
+        p.qrId
+      ].some(value =>
+        String(value || '').toLowerCase().includes(query)
+      );
+
+    }).slice(0, 30);
+
+    results.classList.remove('hidden');
+
+    if (!matches.length) {
+
+      results.textContent = 'No matching product found.';
+      return;
+    }
+
+    const heading = document.createElement('div');
+
+    heading.style.fontWeight = 'bold';
+    heading.style.marginBottom = '10px';
+
+    heading.textContent =
+      matches.length + ' matching product(s). Select one:';
+
+    results.appendChild(heading);
+
+    matches.forEach(p => {
+
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.className = 'secondary search-result';
+
+      button.textContent =
+        p.company + ' | ' +
+        p.bike + ' | ' +
+        p.item + ' | Stock: ' +
+        p.stock;
+
+      button.addEventListener('click', () => {
+
+        document.getElementById('manualQr').value = p.qrId;
+
+        results.classList.add('hidden');
+
+        lookupQr(p.qrId);
+
+      });
+
+      results.appendChild(button);
+
+    });
+  }
+
+
+  // OPEN SEPARATE CAMERA PAGE
+
+  function openCameraScanner() {
+
+    if (SCANNER_PAGE_URL.includes('YOUR-GITHUB-USERNAME')) {
+
+      setMessage(
+        'GitHub Pages address has not been configured yet.',
+        true
+      );
+
+      return;
+    }
+
+    const returnUrl = new URL(window.location.href);
+
+    returnUrl.search = '';
+    returnUrl.hash = '';
+
+    const scannerUrl = new URL(SCANNER_PAGE_URL);
+
+    scannerUrl.searchParams.set(
+      'return',
+      returnUrl.toString()
+    );
+
+    window.top.location.href = scannerUrl.toString();
+  }
+
+
+  // MANUAL QR SEARCH
+
+  function useManualQr() {
+
+    const value = document
+      .getElementById('manualQr')
+      .value.trim();
+
+    lookupQr(value);
+  }
+
+
+  // LOOKUP PRODUCT
+
+  function lookupQr(value) {
+
+    value = String(value || '').trim();
+
+    if (!value) {
+
+      setMessage('Enter a QR ID or search by product name.', true);
+      return;
+    }
+
+    setMessage('Looking up product...');
+
+    google.script.run
+
+      .withSuccessHandler(p => {
+
+        if (!p) {
+
+          selectedProduct = null;
+
+          document.getElementById('productCard')
+            .classList.add('hidden');
+
+          document.getElementById('movementControls')
+            .classList.add('hidden');
+
+          setMessage('Product not found.', true);
+
+          return;
+        }
+
+        selectedProduct = p;
+
+        displayProduct(p);
+
+        document.getElementById('qty').value = 1;
+
+        document.getElementById('movementControls')
+          .classList.remove('hidden');
+
+        document.getElementById('productSearchResults')
+          .classList.add('hidden');
+
+        setMessage('Product found. Enter quantity.');
+
+      })
+
+      .withFailureHandler(error => {
+
+        selectedProduct = null;
+
+        document.getElementById('productCard')
+          .classList.add('hidden');
+
+        document.getElementById('movementControls')
+          .classList.add('hidden');
+
+        setMessage(error.message || String(error), true);
+
+      })
+
+      .findProductByQr(value);
+  }
+
+
+  // DISPLAY PRODUCT DETAILS
+
+  function displayProduct(p) {
+
+    const card = document.getElementById('productCard');
+
+    card.innerHTML =
+
+      '<b>Company:</b> ' +
+      escapeHtml(p.company) + '<br>' +
+
+      '<b>Bike:</b> ' +
+      escapeHtml(p.bike) + '<br>' +
+
+      '<b>Product:</b> ' +
+      escapeHtml(p.item) + '<br>' +
+
+      '<b>QR ID:</b> ' +
+      escapeHtml(p.qrId) + '<br>' +
+
+      '<b>Current stock:</b> ' +
+      escapeHtml(p.stock);
+
+    card.classList.remove('hidden');
+  }
+
+
+  // STOCK IN / STOCK OUT
+
+  function submitMovement(type) {
+
+    if (!selectedProduct) {
+
+      setMessage('Select a product first.', true);
+      return;
+    }
+
+    const qty = Number(
+      document.getElementById('qty').value
+    );
+
+    if (!Number.isInteger(qty) || qty <= 0) {
+
+      setMessage(
+        'Enter a whole number quantity greater than zero.',
+        true
+      );
+
+      return;
+    }
+
+    const action = type === 'IN'
+      ? 'RESTOCK'
+      : 'STOCK OUT';
+
+    if (!confirm(
+      'Confirm ' + action +
+      ' of ' + qty +
+      ' for ' + selectedProduct.item + '?'
+    )) return;
+
+    setMessage('Saving stock movement...');
+
+    google.script.run
+
+      .withSuccessHandler(r => {
+
+        selectedProduct.stock = r.next;
+
+        displayProduct({
+          company: r.company,
+          bike: r.bike,
+          item: r.item,
+          qrId: selectedProduct.qrId,
+          stock: r.next
+        });
+
+        setMessage(
+          r.movement + ' saved successfully. ' +
+          'Previous stock: ' + r.previous +
+          ' | New stock: ' + r.next +
+          ' | Change: ' + r.change +
+          ' | ' + r.date + ' ' + r.time
+        );
+
+        // Refresh the product list for future searches.
+        loadProducts();
+
+      })
+
+      .withFailureHandler(error => {
+
+        setMessage(error.message || String(error), true);
+
+      })
+
+      .applyStockMovement(
+        selectedProduct.qrId,
+        type,
+        qty
+      );
+  }
+
+
+  // GENERATE QR LABEL
+
+  function makeLabel() {
+
+    const id = document.getElementById('productSelect').value;
+
+    const p = products.find(x => x.qrId === id);
+
+    if (!p) {
+
+      setMessage('Select a product first.', true);
+      return;
+    }
+
+    if (typeof QRCode === 'undefined') {
+
+      setMessage('QR library did not load. Check internet.', true);
+      return;
+    }
+
+    const area = document.getElementById('labelArea');
+
+    area.innerHTML =
+
+      '<div class="print-label">' +
+
+        '<div class="qrimage" id="qrImage"></div>' +
+
+        '<div class="label-details">' +
+
+          '<div class="label-brand">MK AUTOMOBILES</div>' +
+
+          '<div>' + escapeHtml(p.company) + '</div>' +
+
+          '<div>' + escapeHtml(p.bike) + '</div>' +
+
+          '<div>' + escapeHtml(p.item) + '</div>' +
+
+          '<div class="label-qrid">' +
+            escapeHtml(p.qrId) +
+          '</div>' +
+
+          '<div class="small">Product QR</div>' +
+
+        '</div>' +
+
+      '</div>';
+
+    new QRCode(
+      document.getElementById('qrImage'),
+      {
+        text: String(p.qrId),
+        width: 200,
+        height: 200,
+        correctLevel: QRCode.CorrectLevel.M
+      }
+    );
+
+    setMessage('QR label generated successfully.');
+  }
+
+
+  // PRINT LABEL ONLY
+
+  function printLabel() {
+
+    const label = document.querySelector(
+      '#labelArea .print-label'
+    );
+
+    if (!label) {
+
+      setMessage('Generate a QR label before printing.', true);
+      return;
+    }
+
+    if (!label.querySelector('img, canvas')) {
+
+      setMessage('QR code is not ready. Generate it again.', true);
+      return;
+    }
+
+    window.print();
+  }
+
+
+  // RECEIVE QR FROM EXTERNAL CAMERA PAGE
+
+  window.addEventListener('load', () => {
+
+    loadProducts();
+
+    const params = new URLSearchParams(window.location.search);
+
+    const scannedQr = params.get('qr');
+
+    if (scannedQr) {
+
+      document.getElementById('manualQr').value = scannedQr;
+
+      lookupQr(scannedQr);
+
+      // Remove QR parameter from visible address after reading it.
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
+    }
+
+  });
+
+</script>
+
+</body>
+</html>
